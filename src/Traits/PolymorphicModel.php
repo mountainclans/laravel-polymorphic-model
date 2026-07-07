@@ -9,6 +9,14 @@ use MountainClans\LaravelPolymorphicModel\Attributes\RequiresOverride;
 use MountainClans\LaravelPolymorphicModel\Exceptions\PolymorphicModelPropertyIsNotExistsException;
 use ReflectionMethod;
 
+/**
+ * Скоупы объявлены как scopeWithSubclasses/scopeWithoutSubclasses —
+ * @method-докблок даёт IDE и статанализу их видимую сигнатуру
+ * на каждой модели, использующей трейт:
+ *
+ * @method static Builder|static withSubclasses()
+ * @method static Builder|static withoutSubclasses()
+ */
 trait PolymorphicModel
 {
     use CheckOverrides;
