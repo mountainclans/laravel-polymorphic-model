@@ -142,6 +142,24 @@ trait PolymorphicModel
         });
     }
 
+    /**
+     * Колонка type с именем таблицы запроса: в соединении type может быть и у другой таблицы.
+     * Имя берётся из самого запроса — у него может быть псевдоним или другая таблица.
+     * У запроса из подзапроса или выражения имени нет, колонка остаётся как есть.
+     */
+    protected function typeColumn(Builder $query): string
+    {
+        $from = $query->getQuery()->from;
+
+        if (! is_string($from) || $from === '') {
+            return 'type';
+        }
+
+        $segments = preg_split('/\s+as\s+/i', trim($from));
+
+        return end($segments).'.type';
+    }
+
     public function scopeWithSubclasses(Builder $query): Builder
     {
         $types = [];
@@ -156,11 +174,11 @@ trait PolymorphicModel
             $types[] = $this->getInstanceType();
         }
 
-        return $query->whereIn('type', $types);
+        return $query->whereIn($this->typeColumn($query), $types);
     }
 
     public function scopeWithoutSubclasses(Builder $query): Builder
     {
-        return $query->where('type', $this->getInstanceType());
+        return $query->where($this->typeColumn($query), $this->getInstanceType());
     }
 }
